@@ -74,6 +74,8 @@ $env:DIJIANG_PYTHON = 'D:\Python312\python.exe'
 .\.venv\Scripts\python.exe -B -s app\desktop.py
 ```
 
+安装文件夹允许带中文和空格。如果仍出现 Qt 平台插件错误，请核对播放器目录中的 .venv 是否由当前路径下的 `setup.cmd` 创建，并检查安全软件是否隔离了 `qwindows.dll`。
+
 如果软件包提示缺少运行库，可检查 [Microsoft Visual C++ x64 运行库](https://learn.microsoft.com/zh-cn/cpp/windows/latest-supported-vc-redist)。如果移动过整个安装目录，请在新位置重新创建 `.venv`，步骤见下文。
 
 ## 曲库、标记与选曲

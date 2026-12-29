@@ -1146,6 +1146,12 @@ class Player(Surface,CueControls,Theme,Adaptive):
         e.accept()
 
 def make_app():
+    # Qt 5's bundled qt.conf can lose non-Latin characters in the PyQt5
+    # prefix. Add the real Unicode directory before QApplication loads QPA.
+    import PyQt5
+    plugins = Path(PyQt5.__file__).parent / 'Qt5' / 'plugins'
+    if plugins.is_dir():
+        QApplication.addLibraryPath(str(plugins))
     if sys.platform=='win32':
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('elenwath.DijiangPlayer')
     QApplication.setAttribute(Qt.AA_EnableHighDpiScaling)
