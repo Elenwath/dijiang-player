@@ -6,6 +6,10 @@ Windows 本地音乐播放器 · 作者 [elenwath](https://github.com/Elenwath)
 
 [下载 Windows 源码包](https://github.com/Elenwath/dijiang-player/archive/refs/heads/main.zip) · [使用指南](docs/guide.md) · [安装与排错](docs/troubleshooting.md) · [数据与致谢](docs/credits.md)
 
+![深色模式下的内化宇宙，星图与演奏进度同时可见](docs/images/universe.png)
+
+*界面截图使用虚构曲名和演示数据。仓库不包含录音。*
+
 ## 第一次使用
 
 适用于 Windows 10 / 11 x64。这里提供源码和启动脚本，首次安装需要联网。准备一个可写的目录，例如 `D:\DijiangPlayer`。
@@ -19,6 +23,8 @@ Windows 本地音乐播放器 · 作者 [elenwath](https://github.com/Elenwath)
 只想先听歌？在播放器文件夹中打开终端，运行 `.\setup.cmd --basic`。基础版保留播放、手动标记、乐章、星图和小窗功能，跳过自动识别演奏范围所需的 PyTorch 和模型。以后再运行 `setup.cmd` 即可补齐。
 
 ## 可以试试
+
+![歌单模式中可以直接操作演奏范围和乐章标记](docs/images/library-light.png)
 
 | 想做什么 | 怎么操作 |
 | --- | --- |

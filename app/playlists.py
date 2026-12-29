@@ -61,5 +61,5 @@ def write(data):
             tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding='utf-8')
             tmp.replace(FILE)
         except OSError:
-            raise ValueError('歌单无法保存，请检查 D 盘空间和写入权限。')
+            raise ValueError('歌单无法保存，请检查 data 目录的可用空间和写入权限。')
         return state

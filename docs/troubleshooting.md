@@ -35,6 +35,15 @@ DijiangPlayer/
 
 打开新的终端，输入 `py -3.12 --version` 或 `py -3.11 --version`。没有可用版本时，安装 [Windows 64 位 Python](https://www.python.org/downloads/release/python-31210/) 并保留启动器。脚本先尝试 `py -3.12`、`py -3.11`，再尝试命令行中的 `python`。若只装了其他版本，可以并排安装 3.12。
 
+如果同时装了多个 Python，或默认版本的 ssl、venv、pyexpat 模块加载失败，可在 PowerShell 中临时指定一个完整的解释器。把下面第一行中的路径换成自己电脑上的实际路径，文件夹名可以带空格。
+
+~~~powershell
+$env:DIJIANG_PYTHON = 'D:\Python312\python.exe'
+.\setup.cmd
+~~~
+
+脚本优先复用当前文件夹里的虚拟环境。如果提示 .venv 不完整或移动过安装目录，请先关闭播放器，把项目里的 .venv 改名为 .venv-old，再运行安装脚本。保留 Downloads 和 data 两个文件夹。
+
 ### 找不到 FFmpeg 或 ffprobe
 
 到 [FFmpeg 的 Windows 下载入口](https://ffmpeg.org/download.html#build-windows) 选择预编译版本，解压后找到其中的 `bin` 目录。建议将同一个静态构建里的两个程序放到播放目录的 `bin` 里。使用共享库版本时还需保留同目录的相关 DLL。

@@ -1,7 +1,9 @@
 @echo off
 setlocal
-cd /d "%~dp0"
+cd /d "%~dp0" || goto missing
 set "PYTHONUTF8=1"
+set "PYTHONHOME="
+set "PYTHONPATH="
 if not exist ".venv\Scripts\pythonw.exe" goto missing
 ".venv\Scripts\python.exe" -B -s tools\setup.py --check
 if errorlevel 1 goto missing
