@@ -34,7 +34,7 @@ enum LocalFiles {
     static func audio(_ track: Track) -> URL { media.appending(path: track.file, directoryHint: .notDirectory) }
 
     static func discard(_ urls: [URL]) {
-        for file in urls where file.deletingLastPathComponent().standardizedFileURL == media.standardizedFileURL {
+        for file in urls where file.deletingLastPathComponent().standardizedFileURL.path == media.standardizedFileURL.path {
             try? FileManager.default.removeItem(at: file)
         }
     }

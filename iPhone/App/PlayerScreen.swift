@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 struct MiniPlayer: View {
     @EnvironmentObject private var model: PlayerModel
@@ -117,9 +118,11 @@ struct PlayerScreen: View {
 }
 
 private struct ReactiveArt: View {
-    @ObservedObject var engine: PlaybackEngine
+    let engine: PlaybackEngine
+    @State private var playing = false
     var body: some View {
-        CrystalView(playing: engine.isPlaying, levels: { engine.levels() })
+        CrystalView(playing: playing, levels: { engine.levels() })
+            .onReceive(engine.$isPlaying.removeDuplicates()) { playing = $0 }
     }
 }
 
@@ -226,9 +229,9 @@ private struct Timeline: View {
                     let raw = Double((ev.location.x - 6) / width) * duration
                     let near = track.chapters.min { abs($0.start - raw) < abs($1.start - raw) }
                     let tap = abs(ev.translation.width) < 4 && abs(ev.translation.height) < 5
-                    if tap, let near, abs(near.start - raw) * Double(width) < duration * 11 {
+                    if tap, let near, near.start < track.upper, abs(near.start - raw) * Double(width) < duration * 11 {
                         engine.seek(to: near.start)
-                    } else { engine.seek(to: scrub ?? raw) }
+                    } else { engine.seek(to: min(max(track.lower, track.upper - 0.05), scrub ?? raw)) }
                     scrub = nil
                 })
             }.frame(height: 44)

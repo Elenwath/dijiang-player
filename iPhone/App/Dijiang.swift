@@ -53,7 +53,6 @@ struct RegisterStrip: View {
 }
 
 struct Mark: View {
-    @Environment(\.colorScheme) private var scheme
     var body: some View {
         Image("Triad").renderingMode(.template).resizable().scaledToFit()
             .foregroundStyle(Color.primary).frame(width: 34, height: 32)
@@ -128,6 +127,19 @@ struct LibraryScreen: View {
             }
         }
         .background(Backdrop())
+        #if targetEnvironment(simulator) && DEBUG
+        .task {
+            guard ProcessInfo.processInfo.arguments.contains("-DijiangSmoke") else { return }
+            do {
+                try await SimulatorSmoke.importAndCheck(model)
+                panel = .player
+                try await Task.sleep(for: .seconds(1))
+                try SimulatorSmoke.finish(model)
+            } catch {
+                try? String(describing: error).write(to: URL.documentsDirectory.appending(path: "failure.txt"), atomically: true, encoding: .utf8)
+            }
+        }
+        #endif
         .buttonStyle(.plain)
         .tint(Deck.accent(scheme))
         .sheet(item: $panel) { selection in

@@ -57,3 +57,6 @@ jobs:
           path: |
             ${{ runner.temp }}/package/Dijiang-unsigned.ipa
             ${{ runner.temp }}/package/SHA256.txt
+      - name: Launch app and exercise import on the iOS simulator
+        timeout-minutes: 8
+        run: bash Tests/Simulator.sh

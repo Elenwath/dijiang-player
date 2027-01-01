@@ -131,6 +131,9 @@ final class PlaybackMeter: @unchecked Sendable {
     private let lock = NSLock()
     private var value: Levels = (0, 0, 0)
     private var lastUpdate: CFTimeInterval = 0
+    // Only the visible crystal requests snapshots. Stop spectral work automatically
+    // when the sheet closes, the app is backgrounded or motion is reduced.
+    private var requestedUntil: CFTimeInterval = 0
 
     init(sampleRate: Double) {
         lowCoefficient = Float(1 - exp(-2 * Double.pi * 200 / sampleRate))
@@ -141,6 +144,7 @@ final class PlaybackMeter: @unchecked Sendable {
         guard let data = buffer.floatChannelData, buffer.frameLength > 0,
               buffer.format.channelCount > 0, lock.try() else { return }
         defer { lock.unlock() }
+        guard CACurrentMediaTime() < requestedUntil else { return }
         let frames = Int(buffer.frameLength)
         let channels = min(2, Int(buffer.format.channelCount))
         let count = min(4096, frames)
@@ -176,6 +180,13 @@ final class PlaybackMeter: @unchecked Sendable {
 
     func snapshot() -> Levels {
         lock.lock()
+        let now = CACurrentMediaTime()
+        if now >= requestedUntil {
+            left = Channel()
+            right = Channel()
+            value = (0, 0, 0)
+        }
+        requestedUntil = now + 0.30
         let levels = value
         let time = lastUpdate
         lock.unlock()

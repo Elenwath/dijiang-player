@@ -73,6 +73,9 @@ struct AudioChecks {
             }
             let meter = PlaybackMeter(sampleRate: rate)
             meter.consume(buffer)
+            let asleep = meter.snapshot()
+            precondition(asleep.low == 0 && asleep.mid == 0 && asleep.high == 0)
+            meter.consume(buffer)
             let value = meter.snapshot()
             for level in [value.low, value.mid, value.high] {
                 precondition(level.isFinite && level >= 0 && level <= 1)
