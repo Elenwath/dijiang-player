@@ -1,0 +1,61 @@
+name: Dijiang iPhone
+on:
+  push:
+    branches: [ios-playlist]
+    paths:
+      - 'iPhone/**'
+      - '.github/workflows/iphone.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dijiang-ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: iPhone
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: iPhone
+      - name: Validate playlists and audio
+        run: |
+          set -eu
+          xcodebuild -version
+          swiftc -parse-as-library App/Library.swift Tests/LibraryTests.swift -o "$RUNNER_TEMP/library-check"
+          "$RUNNER_TEMP/library-check"
+          swiftc -parse-as-library App/Library.swift App/PlaybackAudio.swift Tests/AudioChecks.swift -o "$RUNNER_TEMP/audio-check"
+          "$RUNNER_TEMP/audio-check"
+      - name: Check the iOS device target
+        run: |
+          xcrun --sdk iphoneos swiftc -swift-version 5 -parse-as-library -typecheck -target arm64-apple-ios17.0 -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" App/*.swift
+      - name: Build for iPhone
+        if: hashFiles('iPhone/Dijiang.xcodeproj/project.pbxproj') != ''
+        run: |
+          set -euo pipefail
+          xcodebuild -project Dijiang.xcodeproj -target Dijiang -configuration Release -sdk iphoneos \
+            CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/Products" CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build
+          mkdir -p "$RUNNER_TEMP/package/Payload"
+          cp -R "$RUNNER_TEMP/Products/Dijiang.app" "$RUNNER_TEMP/package/Payload/"
+          cd "$RUNNER_TEMP/package"
+          plutil -lint Payload/Dijiang.app/Info.plist
+          test -x Payload/Dijiang.app/Dijiang
+          test -f Payload/Dijiang.app/Assets.car
+          file Payload/Dijiang.app/Dijiang | grep arm64
+          zip -qry Dijiang-unsigned.ipa Payload
+          shasum -a 256 Dijiang-unsigned.ipa > SHA256.txt
+          cat SHA256.txt
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('iPhone/Dijiang.xcodeproj/project.pbxproj') != ''
+        with:
+          name: Dijiang-iPhone
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/package/Dijiang-unsigned.ipa
+            ${{ runner.temp }}/package/SHA256.txt
