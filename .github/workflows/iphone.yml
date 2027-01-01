@@ -35,7 +35,6 @@ jobs:
         run: |
           xcrun --sdk iphoneos swiftc -swift-version 5 -parse-as-library -typecheck -target arm64-apple-ios17.0 -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" App/*.swift
       - name: Build for iPhone
-        if: hashFiles('iPhone/Dijiang.xcodeproj/project.pbxproj') != ''
         run: |
           set -euo pipefail
           xcodebuild -project Dijiang.xcodeproj -target Dijiang -configuration Release -sdk iphoneos \
@@ -51,7 +50,6 @@ jobs:
           shasum -a 256 Dijiang-unsigned.ipa > SHA256.txt
           cat SHA256.txt
       - uses: actions/upload-artifact@v4
-        if: hashFiles('iPhone/Dijiang.xcodeproj/project.pbxproj') != ''
         with:
           name: Dijiang-iPhone
           if-no-files-found: error

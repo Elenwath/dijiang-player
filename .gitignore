@@ -37,3 +37,10 @@
 .DS_Store
 Thumbs.db
 desktop.ini
+
+/iPhone曲库*/
+/iPhone/build/
+*.ipa
+*.mobileprovision
+*.p12
+**/xcuserdata/

@@ -91,11 +91,16 @@ import Combine
     }
 
     func toggle() {
-        if let current, engine.duration > 0 { engine.toggle(); if engine.isPlaying && catalog.history.first != current.id {
-            var draft = catalog
-            draft.record(current.id)
-            commit(draft)
-        } } else if let track = current ?? catalog.tracks.first { play(track, source: catalog.source) }
+        if let current, engine.duration > 0 {
+            engine.toggle()
+            if engine.isPlaying && catalog.history.first != current.id {
+                var draft = catalog
+                draft.record(current.id)
+                commit(draft)
+            }
+        } else if let track = current ?? catalog.tracks.first {
+            play(track, source: catalog.source)
+        }
     }
 
     func cycle() {
@@ -109,8 +114,9 @@ import Combine
         if draft.favorites.contains(id) { draft.favorites.removeAll { $0 == id } }
         else { draft.favorites.insert(id, at: 0) }
         draft.editedFavorites.insert(id)
-        if draft.source == Shelf.favorites && draft.favorites.isEmpty { draft.source = Shelf.all }
-        if commit(draft), catalog.source == Shelf.favorites || queue.ids.contains(id) && draft.source == Shelf.all && queue.ids.count != draft.tracks.count { regroup() }
+        let active = draft.source == Shelf.favorites
+        if active && draft.favorites.isEmpty { draft.source = Shelf.all }
+        if commit(draft) && active { regroup() }
     }
 
     func update(_ track: Track) {
